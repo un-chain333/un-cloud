@@ -1,31 +1,7 @@
-# Cloud
+# un-cloud
 
-Передача файлов и синхронизация устройств по локальной сети. Проект в разработке.
+**un-cloud** is a c# application for transferring files between your pc and phone over a local network without relying on third-party cloud services.
 
-## Что уже работает
-- HTTPS-сервер (самоподписанный сертификат), доступ только из локальной сети
-- Подключение телефона по одноразовой ссылке (2 минуты), подтверждение с кодом на обоих экранах
-- Список устройств, переименование, отключение, отзыв доступа, сохранение после перезапуска
-- Мобильная страница: устройства, поиск, свойства, обновление в реальном времени
+simply scan the qr code with your phone to connect and access a web-based file manager where you can upload and download files directly from your pc.
 
-## Чего ещё нет
-Окна приложения, QR-кода, SQLite, Files, Texts, Notes, Transfers, автообнаружения.
-Устройства пока хранятся в JSON-файле; его заменит SQLite.
-
-## Запуск (Rider или терминал, нужен .NET 10 SDK)
-    dotnet run --project src/Cloud.Host
-    dotnet run --project tests/Cloud.Tests
-
-Команды в консоли: `pair`, `list`, `approve N`, `rename N имя`, `disconnect N`, `remove N`, `quit`.
-
-1. Телефон и компьютер должны быть в одной Wi-Fi сети.
-2. Windows может спросить про брандмауэр: разрешите доступ только в частных сетях.
-3. `pair` выведет ссылку; откройте её на телефоне.
-4. Браузер предупредит о самоподписанном сертификате. Это ожидаемо для своего локального
-   сервера; продолжайте только для адреса вашего компьютера.
-
-Данные: `%LOCALAPPDATA%\Cloud` (сменить: `--data путь`, порт: `--port 5443`).
-
-## Проверено
-Linux, .NET 10: сборка без предупреждений, 6 автотестов, сценарий подключения в headless Chromium
-с эмуляцией iPhone. Windows и настоящие телефоны (особенно Safari с этим сертификатом) не проверялись.
+all file transfers happen locally, with no files uploaded to external servers.

@@ -1,0 +1,9 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+    <ProjectReference Include="../Cloud.Core/Cloud.Core.csproj" />
+    <None Include="wwwroot/**" CopyToOutputDirectory="PreserveNewest" />
+    <!-- The user's own logo for the phone page. -->
+    <None Include="..\..\icons\128x128.png" Link="wwwroot\logo.png" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+</Project>

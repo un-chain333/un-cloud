@@ -1,0 +1,11 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/Cloud.Core/Cloud.Core.csproj" />
+    <Project Path="src/Cloud.Desktop/Cloud.Desktop.csproj" />
+    <Project Path="src/Cloud.Host/Cloud.Host.csproj" />
+    <Project Path="src/Cloud.Server/Cloud.Server.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/Cloud.Tests/Cloud.Tests.csproj" />
+  </Folder>
+</Solution>

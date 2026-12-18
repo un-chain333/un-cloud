@@ -1,0 +1,1 @@
+signalr.min.js: @microsoft/signalr 8.0.29, MIT License, (c) .NET Foundation and Contributors.

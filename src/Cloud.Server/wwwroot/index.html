@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="dark">
+  <meta name="theme-color" content="#0e0e0e">
+  <title>un-cloud</title>
+  <link rel="icon" href="logo.png">
+  <link rel="stylesheet" href="app.css">
+</head>
+<body>
+  <header>
+    <img class="logo" src="logo.png" alt="un-cloud" width="20" height="20">
+    <nav id="tabs" hidden>
+      <button type="button" class="tab" id="tab-devices" aria-current="page">Devices <small id="count">0</small></button>
+      <button type="button" class="tab" id="tab-files">Files</button>
+    </nav>
+  </header>
+
+  <main>
+    <section id="view-loading" class="center"><p>Connecting…</p></section>
+
+    <section id="view-unpaired" class="center" hidden>
+      <h1>This device is not paired</h1>
+      <p>On the computer, create a new pairing link and open it on this phone.</p>
+    </section>
+
+    <section id="view-confirm" class="center" hidden>
+      <h1>Connect to computer</h1>
+      <p>The computer will ask you to approve this device.</p>
+      <form id="pair-form">
+        <label for="name">Device name</label>
+        <input id="name" maxlength="60" autocomplete="off" required>
+        <button class="primary">Connect</button>
+      </form>
+    </section>
+
+    <section id="view-pending" class="center" hidden>
+      <h1>Waiting for approval</h1>
+      <p>Approve this device on the computer only if it shows the same code.</p>
+      <p id="code" class="code"></p>
+    </section>
+
+    <section id="view-disconnected" class="center" hidden>
+      <h1>Disconnected by the computer</h1>
+      <button id="reconnect" class="primary">Reconnect</button>
+    </section>
+
+    <section id="view-devices" hidden>
+      <div class="search">
+        <span class="icon search-icon"></span>
+        <input id="search" type="search" placeholder="Search devices..." aria-label="Search devices">
+      </div>
+      <p id="live" class="notice" hidden>Connection lost. Retrying…</p>
+      <ul id="list"></ul>
+      <p id="empty" class="notice" hidden>No devices match.</p>
+    </section>
+
+    <section id="view-files" hidden>
+      <div id="crumbs" class="crumbs"></div>
+      <div class="actions">
+        <button type="button" id="upload" class="primary">Upload</button>
+        <button type="button" id="new-folder" class="soft">New Folder</button>
+        <input id="picker" type="file" multiple hidden>
+      </div>
+      <p id="progress" class="notice" hidden></p>
+      <ul id="file-list"></ul>
+      <p id="files-empty" class="notice" hidden>This folder is empty.</p>
+    </section>
+
+    <p id="error" class="error" role="alert" hidden></p>
+  </main>
+
+  <dialog id="details">
+    <form method="dialog">
+      <button class="close" aria-label="Close"><span class="icon x-icon"></span></button>
+      <h2 id="details-title"></h2>
+      <dl id="details-list"></dl>
+    </form>
+  </dialog>
+
+  <dialog id="file-dialog">
+    <form method="dialog">
+      <button class="close" aria-label="Close"><span class="icon x-icon"></span></button>
+      <h2 id="file-title"></h2>
+    </form>
+    <div class="stack">
+      <a id="download" class="primary" download>Download</a>
+      <button type="button" id="rename" class="soft">Rename</button>
+      <label for="move-to">Move to</label>
+      <select id="move-to"></select>
+      <button type="button" id="move" class="soft">Move</button>
+    </div>
+  </dialog>
+
+  <script src="lib/signalr.min.js"></script>
+  <script src="app.js"></script>
+  <script src="files.js"></script>
+</body>
+</html>

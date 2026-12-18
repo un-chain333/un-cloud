@@ -1,0 +1,22 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TreatWarningsAsErrors>false</TreatWarningsAsErrors>
+    <AssemblyName>un-cloud</AssemblyName>
+    <Product>un-cloud</Product>
+    <Version>0.1.0</Version>
+    <ApplicationIcon>..\..\icons\icon.ico</ApplicationIcon>
+  </PropertyGroup>
+  <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+    <ProjectReference Include="..\Cloud.Server\Cloud.Server.csproj" />
+    <PackageReference Include="Avalonia" Version="11.3.*" />
+    <PackageReference Include="Avalonia.Desktop" Version="11.3.*" />
+    <PackageReference Include="Avalonia.Themes.Fluent" Version="11.3.*" />
+    <PackageReference Include="QRCoder" Version="1.*" />
+  </ItemGroup>
+  <ItemGroup>
+    <!-- The logo is the user's own file, used as is. -->
+    <AvaloniaResource Include="..\..\icons\icon.png" Link="Assets\icon.png" />
+  </ItemGroup>
+</Project>

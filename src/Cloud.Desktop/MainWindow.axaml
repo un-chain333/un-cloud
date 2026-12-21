@@ -6,8 +6,8 @@
         WindowStartupLocation="CenterScreen"
         Background="#070707"
         FontFamily="Geist, Segoe UI, Inter"
+        WindowDecorations="BorderOnly"
         ExtendClientAreaToDecorationsHint="True"
-        ExtendClientAreaChromeHints="NoChrome"
         ExtendClientAreaTitleBarHeightHint="-1">
   <Grid>
     <Grid RowDefinitions="44,*">
@@ -27,7 +27,7 @@
               <Border x:Name="FilesUnderline" IsVisible="False" Height="2" CornerRadius="1" Background="#FFFFFF" VerticalAlignment="Bottom" Margin="4,0,4,7" />
             </Grid>
           </StackPanel>
-          <TextBox x:Name="Search" Grid.Column="1" Width="200" Height="32" Watermark="Search devices..." />
+          <TextBox x:Name="Search" Grid.Column="1" Width="200" Height="32" PlaceholderText="Search devices..." />
           <Button x:Name="HelpButton" Grid.Column="2" Classes="ghost" Margin="6,0" />
           <Button x:Name="NewButton" Grid.Column="3" Classes="primary" />
         </Grid>

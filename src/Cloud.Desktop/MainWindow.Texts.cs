@@ -53,7 +53,7 @@ public partial class MainWindow
         DevicesUnderline.IsVisible = FilesUnderline.IsVisible = false;
         NewButton.IsVisible = false;
         _textsUnderline!.IsVisible = true;
-        Search.Watermark = "Search texts...";
+        Search.PlaceholderText = "Search texts...";
         Search.Text = "";
 
         _texts.Refresh();

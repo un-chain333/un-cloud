@@ -1,5 +1,6 @@
 using Avalonia.Controls;
 using Avalonia.Input;
+using Avalonia.Input.Platform;
 using Avalonia.Interactivity;
 using Avalonia.Layout;
 using Avalonia.Media;
@@ -144,7 +145,7 @@ public partial class MainWindow : Window
         NewButton.IsVisible = !files;
         FilesPage.IsVisible = files;
         FilesUnderline.IsVisible = files;
-        Search.Watermark = files ? "Search files..." : "Search devices...";
+        Search.PlaceholderText = files ? "Search files..." : "Search devices...";
         Search.Text = "";
         if (files) _files?.ShowCategory(category);
         AnimatePage(files);

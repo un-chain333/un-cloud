@@ -66,7 +66,7 @@ internal sealed class FilesView : DockPanel
         AddHandler(DragDrop.DropEvent, OnDrop);
         AddHandler(DragDrop.DragOverEvent, (_, e) =>
         {
-            if (e.Data.GetFiles() is not null) _window.ShowDropHint();
+            if (e.DataTransfer.TryGetFiles() is not null) _window.ShowDropHint();
         });
         _files.Changed += () => Dispatcher.UIThread.Post(Refresh);
         Refresh();
@@ -363,7 +363,7 @@ internal sealed class FilesView : DockPanel
     {
         _window.HideDropHint();
         _window.Cue(Cloud.Core.Sounds.UiSound.Drop);
-        var items = e.Data.GetFiles()?.Select(f => f.TryGetLocalPath()).ToList();
+        var items = e.DataTransfer.TryGetFiles()?.Select(f => f.TryGetLocalPath()).ToList();
         if (items is not null) await Import(items);
     }
 

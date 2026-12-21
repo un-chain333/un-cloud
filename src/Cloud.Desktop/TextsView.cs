@@ -1,6 +1,7 @@
 using System.Diagnostics;
 using Avalonia;
 using Avalonia.Controls;
+using Avalonia.Input.Platform;
 using Avalonia.Layout;
 using Avalonia.Media;
 using Avalonia.Threading;
@@ -130,7 +131,7 @@ internal sealed class TextsView : DockPanel
     private async Task Paste()
     {
         if (TopLevel.GetTopLevel(this)?.Clipboard is not { } clipboard) return;
-        var text = await clipboard.GetTextAsync();
+        var text = await clipboard.TryGetTextAsync();
         if (string.IsNullOrWhiteSpace(text)) _window.Toast("The clipboard has no text");
         else Save(text);
     }
@@ -160,7 +161,7 @@ internal sealed class TextsView : DockPanel
             TextWrapping = TextWrapping.Wrap,
             Height = 140,
             MaxLength = TextStorage.MaxLength,
-            Watermark = "Write a note or paste a link...",
+            PlaceholderText = "Write a note or paste a link...",
         };
         _window.ShowDialog(
             Ui.Title("New text"),

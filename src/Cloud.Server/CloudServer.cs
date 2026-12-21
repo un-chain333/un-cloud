@@ -4,6 +4,7 @@ using System.Threading.RateLimiting;
 using Cloud.Core.Devices;
 using Cloud.Core.Files;
 using Cloud.Core.Pairing;
+using Cloud.Core.Texts;
 using Cloud.Server.Network;
 using Cloud.Server.Web;
 using Microsoft.AspNetCore.Builder;
@@ -41,6 +42,7 @@ public sealed class CloudServer : IAsyncDisposable
 
     public DeviceManager Devices { get; }
     public FileStorage Files { get; private init; } = null!;
+    public TextStorage Texts { get; private init; } = null!;
     public X509Certificate2 Certificate { get; }
     public int Port { get; }
 
@@ -50,6 +52,13 @@ public sealed class CloudServer : IAsyncDisposable
         var ticket = _pairing.Issue();
         var host = LocalNetwork.Addresses().FirstOrDefault() ?? IPAddress.Loopback;
         return (new Uri($"https://{host}:{Port}/#pair={ticket.Token}"), ticket.ExpiresAt);
+    }
+
+    /// <summary>The plain address of the page, with no token, for a phone that is already paired.</summary>
+    public Uri OpenLink()
+    {
+        var host = LocalNetwork.Addresses().FirstOrDefault() ?? IPAddress.Loopback;
+        return new Uri($"https://{host}:{Port}/");
     }
 
     /// <summary>Completes when the process is asked to stop (Ctrl+C, SIGTERM).</summary>
@@ -67,6 +76,7 @@ public sealed class CloudServer : IAsyncDisposable
         var devices = new DeviceManager(new JsonDeviceRepository(Path.Combine(options.DataDirectory, "devices.json")), time);
         var pairing = new PairingService(time);
         var storage = new FileStorage(options.FilesDirectory ?? Path.Combine(options.DataDirectory, "files"));
+        var texts = new TextStorage(Path.Combine(options.DataDirectory, "texts.json"), time);
 
         var builder = WebApplication.CreateSlimBuilder();
         builder.Logging.SetMinimumLevel(LogLevel.Warning);
@@ -98,6 +108,7 @@ public sealed class CloudServer : IAsyncDisposable
 
         MapApi(app, devices, pairing);
         FileEndpoints.Map(app, devices, storage);
+        TextEndpoints.Map(app, devices, texts);
         app.MapHub<CloudHub>("/hubs/cloud");
 
         var hub = app.Services.GetRequiredService<IHubContext<CloudHub>>();
@@ -105,10 +116,11 @@ public sealed class CloudServer : IAsyncDisposable
         devices.Changed += () => _ = hub.Clients.Group(CloudHub.ApprovedGroup).SendAsync("devicesChanged");
         devices.AccessWithdrawn += registry.Abort;
         storage.Changed += () => _ = hub.Clients.Group(CloudHub.ApprovedGroup).SendAsync("filesChanged");
+        texts.Changed += () => _ = hub.Clients.Group(CloudHub.ApprovedGroup).SendAsync("textsChanged");
 
         await app.StartAsync();
         var address = app.Services.GetRequiredService<IServer>().Features.Get<IServerAddressesFeature>()!.Addresses.First();
-        return new CloudServer(app, devices, pairing, certificate, new Uri(address.Replace("[::]", "localhost")).Port) { Files = storage };
+        return new CloudServer(app, devices, pairing, certificate, new Uri(address.Replace("[::]", "localhost")).Port) { Files = storage, Texts = texts };
     }
 
     /// <summary>Rejects callers outside the local network, DNS rebinding and cross-site writes.</summary>

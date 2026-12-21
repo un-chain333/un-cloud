@@ -13,7 +13,7 @@ namespace Cloud.Desktop;
 
 public partial class MainWindow : Window
 {
-    private static readonly string DataDirectory = System.IO.Path.Combine(
+    internal static readonly string DataDirectory = System.IO.Path.Combine(
         Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Cloud");
 
     private CloudServer? _server;
@@ -60,7 +60,7 @@ public partial class MainWindow : Window
         FilesTab.PointerPressed += (_, e) => { e.Handled = true; ShowPage(files: true); };
         EmptyButton.Click += (_, _) => ShowPairing();
         HelpButton.Click += (_, _) => ShowHelp();
-        Search.TextChanged += (_, _) => { Render(); _files?.Refresh(); };
+        Search.TextChanged += (_, _) => { Render(); _files?.Refresh(); _texts?.Refresh(); };
         Header.PointerPressed += DragWindow;
         KeyDown += (_, e) => { if (e.Key == Key.Escape) CloseDialog(); };
         Highlight(files: false, null);
@@ -68,6 +68,8 @@ public partial class MainWindow : Window
         Closing += OnClosing;
         InitEffects();
         InitChrome();
+        InitBackground();
+        InitGlass();
         Render();
     }
 
@@ -83,6 +85,7 @@ public partial class MainWindow : Window
                 root => File.WriteAllText(RootSetting, root));
             _files.CategoryLeft += () => Highlight(files: true, null);
             FilesPage.Content = _files;
+            _texts = new TextsView(this, _server.Texts, () => Search.Text ?? "");
             _server.Files.TransferChanged += t => Dispatcher.UIThread.Post(() => ShowTransfer(t));
             _server.Devices.Changed += () => Dispatcher.UIThread.Post(OnDevicesChanged);
             Render();
@@ -149,6 +152,11 @@ public partial class MainWindow : Window
 
     private void OnClosing(object? sender, WindowClosingEventArgs e)
     {
+        if (InterceptClose(e))
+        {
+            e.Cancel = true;
+            return;
+        }
         if (_server is { } server)
             Task.Run(() => server.DisposeAsync().AsTask()).Wait(TimeSpan.FromSeconds(4));
         _server = null;
@@ -179,7 +187,7 @@ public partial class MainWindow : Window
         var query = Search.Text?.Trim() ?? "";
         var shown = all.Where(v => query.Length == 0 || new[]
             {
-                v.Device.DisplayName, v.Device.SystemName, v.Device.OperatingSystem, v.Device.IpAddress, StatusText(v.Status),
+                v.Device.DisplayName, v.Device.SystemName, v.Device.OperatingSystem, AppSettings.Current.HideDeviceIps ? "" : v.Device.IpAddress, StatusText(v.Status),
             }.Any(value => value.Contains(query, StringComparison.OrdinalIgnoreCase))).ToList();
 
         DeviceCount.Text = all.Count.ToString();
@@ -219,7 +227,14 @@ public partial class MainWindow : Window
             Ui.Icon(Ui.KindIcon(device.Kind)),
             name,
             Ui.Text(device.OperatingSystem, muted: true),
-            Ui.Text(device.IpAddress, muted: true),
+            new SpoilerControl
+            {
+                Key = device.Id.ToString(),
+                Content = Ui.Text(device.IpAddress, muted: true),
+                Foreground = Brush.Parse("#A0A0A0"),
+                HorizontalAlignment = HorizontalAlignment.Left,
+                VerticalAlignment = VerticalAlignment.Center,
+            },
             status,
             Ui.Text(device.LastActivity.LocalDateTime.ToString("g"), muted: true),
             more);
@@ -358,13 +373,26 @@ public partial class MainWindow : Window
         {
             var value = Ui.Text(r.Item2);
             value.HorizontalAlignment = HorizontalAlignment.Right;
+            // Hidden like in the list, but here a click does not open it.
+            Control shown = r.Item1 == "IP address"
+                ? new SpoilerControl
+                {
+                    Content = value,
+                    Foreground = Brush.Parse("#A0A0A0"),
+                    CanReveal = false,
+                    HorizontalAlignment = HorizontalAlignment.Right,
+                    VerticalAlignment = VerticalAlignment.Center,
+                }
+                : value;
             var line = new Grid { ColumnDefinitions = new ColumnDefinitions("130,*") };
-            Grid.SetColumn(value, 1);
+            Grid.SetColumn(shown, 1);
             line.Children.Add(Ui.Text(r.Item1, muted: true));
-            line.Children.Add(value);
+            line.Children.Add(shown);
             return (Control)line;
         });
-        ShowDialog([Ui.Title(d.DisplayName), .. lines, Ui.Actions(Ui.Button("Close", CloseDialog, "primary"))]);
+        ShowDialog([Ui.Title(d.DisplayName), .. lines, Ui.Actions(
+            Ui.Button("Show QR", () => ShowOpenQr(() => ShowInformation(view))),
+            Ui.Button("Close", CloseDialog, "primary"))]);
     }
 
     private void ShowRemove(Device device) => ShowDialog(

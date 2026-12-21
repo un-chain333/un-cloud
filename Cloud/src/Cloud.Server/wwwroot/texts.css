@@ -1,0 +1,13 @@
+/* The Texts tab on the phone. */
+#text-form { display: grid; gap: 8px; margin: 4px 0 12px; }
+#text-input { width: 100%; min-height: 96px; max-height: 40vh; padding: 10px 12px; border: 1px solid var(--input); border-radius: 8px; background: rgb(255 255 255 / 3%); color: inherit; font: inherit; font-size: 16px; resize: vertical; }
+#text-input:focus-visible { outline: 2px solid #6b6b6b; outline-offset: 1px; }
+#text-form .actions { justify-content: space-between; align-items: center; margin: 0; }
+#text-count { font-size: 11px; color: var(--muted); }
+#text-list li { padding: 10px 8px; border-radius: 10px; border-bottom: 1px solid var(--border); }
+#text-list .body { white-space: pre-wrap; overflow-wrap: anywhere; max-height: 9em; overflow: hidden; }
+#text-list a { color: var(--foreground); text-decoration: underline; text-underline-offset: 2px; }
+#text-list .row { display: flex; align-items: center; gap: 8px; margin-top: 6px; }
+#text-list .row small { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#text-list .row button { height: 28px; padding: 0 10px; border-radius: 8px; background: rgb(255 255 255 / 8%); font-size: 12px; }
+#text-list .row button.danger { color: var(--destructive); }

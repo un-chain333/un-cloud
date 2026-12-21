@@ -18,6 +18,7 @@ public partial class MainWindow
     {
         InitWindowButtons();
         InitRail();
+        InitTexts();
     }
 
     private void InitWindowButtons()
@@ -132,6 +133,7 @@ public partial class MainWindow
 
     private void HideSettings()
     {
+        HideTexts();
         if (_settingsView is null) return;
         ((Grid)DevicesPage.Parent!).Children.Remove(_settingsView);
         _settingsView = null;

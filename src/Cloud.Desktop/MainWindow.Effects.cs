@@ -194,8 +194,7 @@ public partial class MainWindow
         {
             Padding = new Thickness(12),
             CornerRadius = new CornerRadius(10),
-            Background = Brush.Parse("#0E0E0E"),
-            BorderBrush = Brush.Parse("#1AFFFFFF"),
+            Classes = { "card" },
             BorderThickness = new Thickness(1),
             Child = panel,
         };

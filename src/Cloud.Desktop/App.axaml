@@ -62,6 +62,15 @@
       <Setter Property="Padding" Value="0" />
     </Style>
 
+    <Style Selector="Button.destructive">
+      <Setter Property="Background" Value="#EC6A5E" />
+      <Setter Property="Foreground" Value="#070707" />
+    </Style>
+    <Style Selector="Button.destructive:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="#E5584C" />
+      <Setter Property="Foreground" Value="#070707" />
+    </Style>
+
     <Style Selector="Button.danger">
       <Setter Property="Foreground" Value="#EC6A5E" />
     </Style>
@@ -189,6 +198,76 @@
           <TransformOperationsTransition Property="RenderTransform" Duration="0:0:0.16" />
         </Transitions>
       </Setter>
+    </Style>
+
+    <!-- Surfaces. Classic first, then the Liquid Glass versions that apply while the window has the "glass" class. -->
+    <Style Selector="Border#Header">
+      <Setter Property="Background" Value="#0E0E0E" />
+    </Style>
+    <Style Selector="Border#Overlay">
+      <Setter Property="Background" Value="#B3070707" />
+    </Style>
+    <Style Selector="Border.card">
+      <Setter Property="Background" Value="#0E0E0E" />
+      <Setter Property="BorderBrush" Value="#1AFFFFFF" />
+    </Style>
+    <Style Selector="Border#DialogBox">
+      <Setter Property="Background" Value="#070707" />
+    </Style>
+
+    <Style Selector="Window.glass Border#Header">
+      <Setter Property="Background" Value="#12FFFFFF" />
+      <Setter Property="BorderBrush" Value="#26FFFFFF" />
+    </Style>
+    <Style Selector="Window.glass Border#Overlay">
+      <Setter Property="Background" Value="#59000000" />
+    </Style>
+    <Style Selector="Window.glass Border.card, Window.glass Border#DialogBox">
+      <Setter Property="BorderThickness" Value="1" />
+      <Setter Property="Background">
+        <LinearGradientBrush StartPoint="0%,0%" EndPoint="100%,100%">
+          <GradientStop Color="#33FFFFFF" Offset="0" />
+          <GradientStop Color="#0FFFFFFF" Offset="0.55" />
+          <GradientStop Color="#1CFFFFFF" Offset="1" />
+        </LinearGradientBrush>
+      </Setter>
+      <Setter Property="BorderBrush">
+        <LinearGradientBrush StartPoint="0%,0%" EndPoint="100%,100%">
+          <GradientStop Color="#99FFFFFF" Offset="0" />
+          <GradientStop Color="#14FFFFFF" Offset="0.45" />
+          <GradientStop Color="#4DFFFFFF" Offset="1" />
+        </LinearGradientBrush>
+      </Setter>
+      <Setter Property="BoxShadow" Value="0 14 40 0 #66000000, inset 0 1 0 0 #66FFFFFF" />
+    </Style>
+
+    <!-- Glass buttons: a light gradient with a bright rim. -->
+    <Style Selector="Window.glass Button">
+      <Setter Property="BorderThickness" Value="1" />
+      <Setter Property="Background">
+        <LinearGradientBrush StartPoint="0%,0%" EndPoint="0%,100%">
+          <GradientStop Color="#33FFFFFF" Offset="0" />
+          <GradientStop Color="#14FFFFFF" Offset="1" />
+        </LinearGradientBrush>
+      </Setter>
+      <Setter Property="BorderBrush">
+        <LinearGradientBrush StartPoint="0%,0%" EndPoint="0%,100%">
+          <GradientStop Color="#66FFFFFF" Offset="0" />
+          <GradientStop Color="#1AFFFFFF" Offset="1" />
+        </LinearGradientBrush>
+      </Setter>
+    </Style>
+    <Style Selector="Window.glass Button.ghost, Window.glass Button.caption">
+      <Setter Property="BorderThickness" Value="0" />
+      <Setter Property="Background" Value="Transparent" />
+    </Style>
+    <Style Selector="Window.glass Button.primary">
+      <Setter Property="BorderThickness" Value="0" />
+      <Setter Property="Background" Value="#F2FFFFFF" />
+    </Style>
+    <Style Selector="Window.glass Button.destructive">
+      <Setter Property="BorderThickness" Value="0" />
+      <Setter Property="Background" Value="#EC6A5E" />
     </Style>
 
     <Style Selector="ContextMenu">

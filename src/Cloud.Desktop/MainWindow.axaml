@@ -12,7 +12,7 @@
   <Grid>
     <Grid RowDefinitions="44,*">
       <!-- Header: tabs, search, help, New; the window buttons are added in code. -->
-      <Border x:Name="Header" Background="#0E0E0E" BorderBrush="#0FFFFFFF" BorderThickness="0,0,0,1">
+      <Border x:Name="Header" BorderBrush="#0FFFFFFF" BorderThickness="0,0,0,1">
         <Grid ColumnDefinitions="*,Auto,Auto,Auto" Margin="12,0,148,0">
           <StackPanel Orientation="Horizontal" Spacing="6" VerticalAlignment="Stretch">
             <Grid x:Name="DevicesTab" Background="Transparent" Cursor="Hand">
@@ -69,9 +69,9 @@
     </Grid>
 
     <!-- Modal layer -->
-    <Border x:Name="Overlay" Background="#B3070707" IsVisible="False">
-      <Border x:Name="DialogBox" Width="380" Padding="24" CornerRadius="10" Background="#070707"
-              BorderBrush="#1AFFFFFF" BorderThickness="1"
+    <Border x:Name="Overlay" IsVisible="False">
+      <Border x:Name="DialogBox" Classes="card" Width="380" Padding="24" CornerRadius="10"
+              BorderThickness="1"
               HorizontalAlignment="Center" VerticalAlignment="Center">
         <ScrollViewer MaxHeight="400">
           <StackPanel x:Name="DialogContent" Spacing="10" />

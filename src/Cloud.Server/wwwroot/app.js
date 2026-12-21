@@ -1,7 +1,7 @@
 "use strict";
 (() => {
   const $ = id => document.getElementById(id);
-  const views = ["loading", "unpaired", "confirm", "pending", "disconnected", "devices", "files"];
+  const views = ["loading", "unpaired", "confirm", "pending", "disconnected", "devices", "files", "texts"];
   let tab = "devices";
   let token = new URLSearchParams(location.hash.slice(1)).get("pair");
   // Remove the one-time token from the address bar and history at once.
@@ -13,7 +13,7 @@
 
   function show(name) {
     for (const view of views) $("view-" + view).hidden = view !== name;
-    $("tabs").hidden = name !== "devices" && name !== "files";
+    $("tabs").hidden = !["devices", "files", "texts"].includes(name);
     if ($("tabs").hidden) { $("details").close(); $("file-dialog").close(); }
   }
 
@@ -62,6 +62,7 @@
         await loadDevices();
         show(tab);
         if (tab === "files") cloudFiles.load();
+        if (tab === "texts") cloudTexts.load();
       }
     } catch {
       fail("The computer is not reachable. Retrying…");
@@ -126,6 +127,7 @@
       timer = setTimeout(refresh, 1000);
     });
     connection.on("filesChanged", () => { if (tab === "files") cloudFiles.load(); });
+    connection.on("textsChanged", () => { if (tab === "texts") cloudTexts.load(); });
     hub = connection;
     try {
       await connection.start();
@@ -142,12 +144,13 @@
     if (connection) await connection.stop();
   }
 
-  for (const name of ["devices", "files"]) {
+  for (const name of ["devices", "files", "texts"]) {
     $("tab-" + name).addEventListener("click", () => {
       tab = name;
-      for (const other of ["devices", "files"]) $("tab-" + other).toggleAttribute("aria-current", other === name);
+      for (const other of ["devices", "files", "texts"]) $("tab-" + other).toggleAttribute("aria-current", other === name);
       show(name);
       if (name === "files") cloudFiles.load();
+      if (name === "texts") cloudTexts.load();
     });
   }
   $("name").value = suggestedName();

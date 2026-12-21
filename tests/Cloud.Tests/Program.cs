@@ -6,6 +6,7 @@ using Cloud.Core.Devices;
 using Cloud.Core.Files;
 using Cloud.Core.Pairing;
 using Cloud.Core.Sounds;
+using Cloud.Core.Texts;
 using Cloud.Server;
 using Cloud.Server.Network;
 
@@ -145,6 +146,27 @@ await Test("transfers report progress and failures leave nothing behind", async 
     Check(seen[^1].State == TransferState.Failed && files.List().Count == 1, "partial file kept");
 });
 
+await Test("texts: links detected, limits, persistence, own-delete only", () =>
+{
+    var path = Path.Combine(root, "texts", "texts.json");
+    var texts = new TextStorage(path);
+    var phone = Guid.NewGuid();
+    var link = texts.Add("  https://example.com/a?b=1  ", "Phone", phone);
+    var note = texts.Add("buy milk https://example.com", "Phone", phone);
+    Check(link.Kind == TextKind.Link && link.Content == "https://example.com/a?b=1", "link not detected or not trimmed");
+    Check(note.Kind == TextKind.Text, "sentence taken for a link");
+    Check(TextStorage.Detect("javascript:alert(1)") == TextKind.Text && TextStorage.Detect("ftp://x.org") == TextKind.Text, "unsafe scheme is a link");
+    try { texts.Add("   ", "Phone"); Check(false, "empty accepted"); } catch (ArgumentException) { }
+    try { texts.Add(new string('x', TextStorage.MaxLength + 1), "Phone"); Check(false, "too long accepted"); } catch (ArgumentException) { }
+    var again = new TextStorage(path);
+    Check(again.List().Count == 2 && again.List("milk").Count == 1, "not persisted or search broken");
+    Check(!again.Delete(link.Id, onlyDevice: Guid.NewGuid()), "another device deleted it");
+    Check(again.Delete(link.Id, onlyDevice: phone) && again.List().Count == 1, "own delete failed");
+    File.WriteAllText(path, "{ not json");
+    Check(new TextStorage(path).List().Count == 0 && File.Exists(path + ".damaged"), "damaged file not kept aside");
+    return Task.CompletedTask;
+});
+
 await Test("HTTPS flow: pair, approve, list, disconnect, revoke", async () =>
 {
     var data = Path.GetDirectoryName(Fresh())!;
@@ -190,7 +212,16 @@ await Test("HTTPS flow: pair, approve, list, disconnect, revoke", async () =>
     var escape = await phone.GetAsync("/api/files/content?path=..%2Fdevices.json");
     Check(escape.StatusCode == HttpStatusCode.BadRequest, "path traversal");
 
+    var saved = await phone.PostAsJsonAsync("/api/texts", new { content = "https://example.com/x" });
+    Check(saved.IsSuccessStatusCode && server.Texts.List().Single() is { Kind: TextKind.Link, From: "My Phone" }, "text from phone not stored");
+    Check((await phone.PostAsJsonAsync("/api/texts", new { content = "" })).StatusCode == HttpStatusCode.BadRequest, "empty text accepted");
+    var shown = await phone.GetFromJsonAsync<JsonElement>("/api/texts");
+    Check(shown[0].GetProperty("content").GetString() == "https://example.com/x", "phone cannot read texts");
+    var computerText = server.Texts.Add("from the computer", "This computer");
+    Check((await phone.DeleteAsync("/api/texts/" + computerText.Id)).StatusCode == HttpStatusCode.NotFound, "phone deleted the computer's text");
+
     server.Devices.Disconnect(view.Device.Id);
+    Check((await phone.GetAsync("/api/texts")).StatusCode == HttpStatusCode.Unauthorized, "disconnected device read texts");
     Check((await phone.GetAsync("/api/files")).StatusCode == HttpStatusCode.Unauthorized, "disconnected device read files");
     Check((await phone.GetAsync("/api/devices")).StatusCode == HttpStatusCode.Unauthorized, "disconnected device could list");
     Check((await phone.PostAsync("/api/reconnect", null)).IsSuccessStatusCode, "reconnect failed");

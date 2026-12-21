@@ -15,6 +15,9 @@ internal sealed class SettingsView : DockPanel
     private const string Speaker = "M11 5L6 9H3v6h3l5 4z M16 9a4 4 0 0 1 0 6 M19 6a8 8 0 0 1 0 12";
     private const string Folder = "M3 6a2 2 0 0 1 2-2h4l2 3h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z";
     private const string Bars = "M5 20v-6 M10 20V5 M15 20v-9 M20 20v-4";
+    private const string Sparkle = "M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z M19 16l.7 1.8 1.8.7-1.8.7L19 21l-.7-1.8-1.8-.7 1.8-.7z";
+    private const string EyeOff = "M3 3l18 18 M10.6 10.6a2 2 0 0 0 2.8 2.8 M9.9 5.1A10 10 0 0 1 12 5c6 0 10 7 10 7a17 17 0 0 1-3.2 4 M6.6 6.6A17 17 0 0 0 2 12s4 7 10 7a9.7 9.7 0 0 0 4-.9";
+    private const string Power = "M12 2v10 M18.4 6.6a9 9 0 1 1-12.8 0";
     private const string Triangle = "M7 5l11 7-11 7z";
 
     private readonly MainWindow _window;
@@ -37,7 +40,10 @@ internal sealed class SettingsView : DockPanel
         Children.Add(new ScrollViewer { Content = _page });
 
         // A new section is one more call here.
+        AddAppearance();
         AddSounds();
+        AddBackground();
+        AddPrivacy();
         if (files is not null && storage is not null) AddStorage(files, storage);
     }
 
@@ -129,6 +135,37 @@ internal sealed class SettingsView : DockPanel
         return panel;
     }
 
+    private void AddAppearance()
+    {
+        var app = AppSettings.Current;
+        AddSection("Appearance", Sparkle,
+            Row("Liquid Glass",
+                "Translucent glass panels over a blurred window and soft moving light. Applies at once.",
+                Switch(app.GlassMode, v => { app.GlassMode = v; app.Save(); })));
+    }
+
+    private void AddPrivacy()
+    {
+        var app = AppSettings.Current;
+        AddSection("Privacy", EyeOff,
+            Row("Hide device IP addresses",
+                "Shows an animated spoiler instead of the address in the device list. Click an address to see it for 5 seconds.",
+                Switch(app.HideDeviceIps, v => { app.HideDeviceIps = v; app.Save(); })));
+    }
+
+    private void AddBackground()
+    {
+        var app = AppSettings.Current;
+        AddSection("Background", Power,
+            Row("Ask when closing the window", "Offers to minimize to the tray or quit.",
+                Switch(app.AskOnClose, v => { app.AskOnClose = v; app.Save(); })),
+            Row("Keep running when the window is closed",
+                "Used when it does not ask. un-cloud stays in the notification area, so phones can send files and texts; quit from its menu there.",
+                Switch(app.KeepRunning, v => { app.KeepRunning = v; app.Save(); })),
+            Row("Start with Windows", "Starts hidden when you sign in.",
+                Switch(app.StartWithWindows, v => { app.StartWithWindows = v; app.Save(); })));
+    }
+
     private void AddStorage(FilesView files, FileStorage storage)
     {
         var path = Ui.Paragraph(storage.Root);
@@ -168,7 +205,7 @@ internal sealed class SettingsView : DockPanel
             list.Children.Add(row);
         }
         _page.Children.Add(header);
-        _page.Children.Add(new Border { Background = Brush.Parse("#0E0E0E"), CornerRadius = new CornerRadius(10), Child = list });
+        _page.Children.Add(new Border { Classes = { "card" }, CornerRadius = new CornerRadius(10), Child = list });
 
         var tab = Ui.Button(title, header.BringIntoView);
         _tabs.Children.Add(tab);

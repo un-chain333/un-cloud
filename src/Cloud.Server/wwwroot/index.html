@@ -8,6 +8,7 @@
   <title>un-cloud</title>
   <link rel="icon" href="logo.png">
   <link rel="stylesheet" href="app.css">
+  <link rel="stylesheet" href="texts.css">
 </head>
 <body>
   <header>
@@ -15,6 +16,7 @@
     <nav id="tabs" hidden>
       <button type="button" class="tab" id="tab-devices" aria-current="page">Devices <small id="count">0</small></button>
       <button type="button" class="tab" id="tab-files">Files</button>
+      <button type="button" class="tab" id="tab-texts">Texts</button>
     </nav>
   </header>
 
@@ -69,6 +71,19 @@
       <p id="files-empty" class="notice" hidden>This folder is empty.</p>
     </section>
 
+    <section id="view-texts" hidden>
+      <form id="text-form">
+        <label for="text-input">Text or link for the computer</label>
+        <textarea id="text-input" placeholder="Paste a link or write a note…" required></textarea>
+        <div class="actions">
+          <span id="text-count"></span>
+          <button class="primary">Save</button>
+        </div>
+      </form>
+      <ul id="text-list"></ul>
+      <p id="texts-empty" class="notice" hidden>Nothing saved yet.</p>
+    </section>
+
     <p id="error" class="error" role="alert" hidden></p>
   </main>
 
@@ -97,5 +112,6 @@
   <script src="lib/signalr.min.js"></script>
   <script src="app.js"></script>
   <script src="files.js"></script>
+  <script src="texts.js"></script>
 </body>
 </html>

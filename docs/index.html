@@ -3,7 +3,8 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>un-cloud — Local cloud & instant QR file transfer</title>
+    <title>un-cloud — Local cloud & instant QR file transfer</title>
+  <link rel="icon" type="image/x-icon" href="favicon.ico">
   <style>
     :root {
       --bg: #0a0a0b;
@@ -14,9 +15,9 @@
       --text: #f4f4f6;
       --muted: #94949e;
       --dim: #62626c;
-      --accent: #f59e0b;
-      --accent-soft: rgba(245, 158, 11, 0.12);
-      --green: #22c55e;
+      --accent: #e4e4e7;
+      --accent-soft: rgba(255, 255, 255, 0.06);
+      --green: #d4d4d8;
       --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
       --sans: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, sans-serif;
     }
@@ -128,7 +129,7 @@
       font-size: 0.8rem;
       color: var(--accent);
       background: var(--accent-soft);
-      border: 1px solid rgba(245, 158, 11, 0.25);
+      border: 1px solid rgba(255, 255, 255, 0.16);
       padding: 5px 12px;
       border-radius: 999px;
       margin-bottom: 24px;
@@ -321,6 +322,12 @@
       color: var(--dim);
     }
     footer a:hover { color: var(--text); }
+    .brand-icon {
+      width: 24px;
+      height: 24px;
+      border-radius: 6px;
+      display: block;
+    }
   </style>
 </head>
 <body>
@@ -328,7 +335,7 @@
   <header>
     <div class="container nav">
       <a href="#" class="brand">
-        <span class="brand-dot"></span>
+        <img class="brand-icon" src="favicon.ico" alt="un-cloud">
         <span>un-cloud</span>
       </a>
       <div class="nav-actions">
@@ -559,3 +566,4 @@
   </script>
 </body>
 </html>
+

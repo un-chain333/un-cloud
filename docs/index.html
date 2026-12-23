@@ -1,30 +1,561 @@
 ﻿<!DOCTYPE html>
-<html lang="ru">
+<html lang="en">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>un-cloud — локальное облако и передача файлов</title>
+  <title>un-cloud — Local cloud & instant QR file transfer</title>
   <style>
-    body { margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: #0f1117; color: #e6edf3; display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 100vh; text-align: center; padding: 24px; }
-    .card { max-width: 640px; background: #161b22; border: 1px solid #30363d; border-radius: 16px; padding: 40px 32px; box-shadow: 0 12px 32px rgba(0,0,0,0.4); }
-    h1 { font-size: 2.5rem; margin: 0 0 12px; background: linear-gradient(90deg, #58a6ff, #a371f7); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
-    p { color: #8b949e; font-size: 1.1rem; line-height: 1.6; margin: 0 0 28px; }
-    .btn { display: inline-block; background: #238636; color: #fff; text-decoration: none; font-weight: 600; padding: 14px 28px; border-radius: 10px; font-size: 1.05rem; transition: background 0.2s; }
-    .btn:hover { background: #2ea043; }
-    .btn-sec { display: inline-block; margin-left: 12px; color: #58a6ff; text-decoration: none; padding: 14px 20px; border: 1px solid #30363d; border-radius: 10px; font-weight: 500; }
-    .btn-sec:hover { border-color: #58a6ff; }
-    .meta { margin-top: 24px; font-size: 0.85rem; color: #6e7681; }
+    :root {
+      --bg: #0a0a0b;
+      --surface: #121215;
+      --surface-hover: #18181c;
+      --border: #242429;
+      --border-strong: #34343c;
+      --text: #f4f4f6;
+      --muted: #94949e;
+      --dim: #62626c;
+      --accent: #f59e0b;
+      --accent-soft: rgba(245, 158, 11, 0.12);
+      --green: #22c55e;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      --sans: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--sans);
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    a { color: inherit; text-decoration: none; }
+
+    .container {
+      max-width: 1040px;
+      margin: 0 auto;
+      padding: 0 24px;
+    }
+
+    /* Header */
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: rgba(10, 10, 11, 0.85);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+    }
+    .nav {
+      height: 64px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 700;
+      font-size: 1.05rem;
+      letter-spacing: -0.02em;
+    }
+    .brand-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--accent);
+      box-shadow: 0 0 12px var(--accent);
+    }
+    .nav-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .pill-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 7px 13px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      font-size: 0.85rem;
+      color: var(--text);
+      cursor: pointer;
+      transition: border-color 0.15s, background 0.15s;
+    }
+    .pill-btn:hover {
+      border-color: var(--border-strong);
+      background: var(--surface-hover);
+    }
+    .lang-switch {
+      display: inline-flex;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: var(--surface);
+      padding: 2px;
+    }
+    .lang-btn {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-size: 0.8rem;
+      font-weight: 600;
+      padding: 5px 10px;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .lang-btn.active {
+      background: var(--border-strong);
+      color: var(--text);
+    }
+
+    /* Hero */
+    .hero {
+      padding: 84px 0 64px;
+      border-bottom: 1px solid var(--border);
+    }
+    .kicker {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-family: var(--mono);
+      font-size: 0.8rem;
+      color: var(--accent);
+      background: var(--accent-soft);
+      border: 1px solid rgba(245, 158, 11, 0.25);
+      padding: 5px 12px;
+      border-radius: 999px;
+      margin-bottom: 24px;
+    }
+    h1 {
+      font-size: clamp(2.4rem, 5vw, 3.8rem);
+      font-weight: 800;
+      letter-spacing: -0.035em;
+      line-height: 1.08;
+      margin: 0 0 20px;
+      max-width: 780px;
+    }
+    .hero-sub {
+      font-size: 1.15rem;
+      color: var(--muted);
+      max-width: 620px;
+      margin: 0 0 32px;
+    }
+    .checklist {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px 22px;
+      padding: 0;
+      margin: 0 0 36px;
+      list-style: none;
+      font-size: 0.92rem;
+      color: var(--muted);
+    }
+    .checklist li::before {
+      content: "✓";
+      color: var(--green);
+      font-weight: 700;
+      margin-right: 8px;
+    }
+    .cta-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 14px;
+    }
+    .btn-primary {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      background: var(--text);
+      color: var(--bg);
+      font-weight: 700;
+      font-size: 0.95rem;
+      padding: 13px 22px;
+      border-radius: 10px;
+      transition: opacity 0.15s, transform 0.15s;
+    }
+    .btn-primary:hover { opacity: 0.92; transform: translateY(-1px); }
+    .btn-secondary {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text);
+      font-weight: 600;
+      font-size: 0.95rem;
+      padding: 13px 20px;
+      border-radius: 10px;
+      transition: border-color 0.15s;
+    }
+    .btn-secondary:hover { border-color: var(--border-strong); }
+    .hero-meta {
+      margin-top: 16px;
+      font-family: var(--mono);
+      font-size: 0.8rem;
+      color: var(--dim);
+    }
+
+    /* Sections */
+    section {
+      padding: 72px 0;
+      border-bottom: 1px solid var(--border);
+    }
+    h2 {
+      font-size: clamp(1.75rem, 3.2vw, 2.35rem);
+      font-weight: 750;
+      letter-spacing: -0.03em;
+      margin: 0 0 12px;
+    }
+    .section-lead {
+      color: var(--muted);
+      font-size: 1.05rem;
+      max-width: 620px;
+      margin: 0 0 40px;
+    }
+
+    /* Feature Bento Grid */
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 16px;
+    }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 24px;
+    }
+    .card-tag {
+      font-family: var(--mono);
+      font-size: 0.75rem;
+      color: var(--accent);
+      margin-bottom: 10px;
+      display: block;
+    }
+    .card h3 {
+      margin: 0 0 8px;
+      font-size: 1.1rem;
+      letter-spacing: -0.01em;
+    }
+    .card p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 0.93rem;
+    }
+
+    /* Donut-style comparison table */
+    .compare-wrap {
+      overflow-x: auto;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      background: var(--surface);
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: left;
+      font-size: 0.93rem;
+    }
+    th, td {
+      padding: 16px 20px;
+      border-bottom: 1px solid var(--border);
+    }
+    tr:last-child td { border-bottom: none; }
+    th {
+      font-family: var(--mono);
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--dim);
+      background: rgba(255,255,255,0.015);
+    }
+    td.bad { color: var(--muted); }
+    td.good { color: var(--text); font-weight: 500; }
+
+    /* Download Box */
+    .dl-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 32px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 24px;
+    }
+    .dl-info h3 { margin: 0 0 6px; font-size: 1.25rem; }
+    .dl-info p { margin: 0; color: var(--muted); font-size: 0.93rem; }
+    .dl-file {
+      font-family: var(--mono);
+      font-size: 0.85rem;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      padding: 12px 18px;
+      border-radius: 10px;
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      color: var(--text);
+      transition: border-color 0.15s;
+    }
+    .dl-file:hover { border-color: var(--accent); }
+
+    /* Footer */
+    footer {
+      padding: 40px 0;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      font-size: 0.85rem;
+      color: var(--dim);
+    }
+    footer a:hover { color: var(--text); }
   </style>
 </head>
 <body>
-  <div class="card">
-    <h1>un-cloud</h1>
-    <p>Быстрое локальное облако для ПК и мгновенный обмен файлами между устройствами по QR-коду без сторонних серверов.</p>
-    <div>
-      <a class="btn" href="https://github.com">Скачать для Windows (v0.2.0)</a>
-      <a class="btn-sec" href="https://github.com">GitHub</a>
+
+  <header>
+    <div class="container nav">
+      <a href="#" class="brand">
+        <span class="brand-dot"></span>
+        <span>un-cloud</span>
+      </a>
+      <div class="nav-actions">
+        <a class="pill-btn" href="https://github.com" target="_blank" rel="noopener">
+          <span>★ GitHub</span>
+        </a>
+        <div class="lang-switch" role="group" aria-label="Language switcher">
+          <button class="lang-btn active" data-lang-btn="en" onclick="setLang('en')">EN</button>
+          <button class="lang-btn" data-lang-btn="ru" onclick="setLang('ru')">RU</button>
+        </div>
+      </div>
     </div>
-    <div class="meta">Windows 10/11 (x64) · Open Source (AGPL-3.0)</div>
-  </div>
+  </header>
+
+  <main>
+    <!-- HERO -->
+    <div class="container hero">
+      <div class="kicker" data-i18n="kicker">AGPL-3.0 · LOCAL-FIRST FILE SYNC</div>
+      <h1 data-i18n="hero_title">Your own local cloud. Zero third-party servers.</h1>
+      <p class="hero-sub" data-i18n="hero_sub">
+        Turn your PC into a private file hub and transfer files between phone and desktop over local Wi-Fi via QR code — fast, private, and offline-ready.
+      </p>
+      <ul class="checklist">
+        <li data-i18n="chk_1">Zero cloud telemetry</li>
+        <li data-i18n="chk_2">No account required</li>
+        <li data-i18n="chk_3">Files stay on your disk</li>
+        <li data-i18n="chk_4">Instant QR web drop</li>
+      </ul>
+      <div class="cta-row">
+        <a class="btn-primary" href="https://github.com">
+          <span data-i18n="btn_dl">↓ Download for Windows</span>
+        </a>
+        <a class="btn-secondary" href="https://github.com" target="_blank" rel="noopener">
+          <span data-i18n="btn_rel">All releases ↗</span>
+        </a>
+      </div>
+      <div class="hero-meta" data-i18n="hero_meta">v0.2.0 · Windows 10/11 (x64) · Self-contained installer</div>
+    </div>
+
+    <!-- ARCHITECTURE / FEATURES -->
+    <section>
+      <div class="container">
+        <h2 data-i18n="feat_title">Built for speed and privacy.</h2>
+        <p class="section-lead" data-i18n="feat_lead">
+          Everything runs directly on your machine. No upload queues, no file size paywalls, no external servers touching your data.
+        </p>
+        <div class="grid-3">
+          <div class="card">
+            <span class="card-tag">01 / LOCAL LAN</span>
+            <h3 data-i18n="f1_t">Direct LAN transfer</h3>
+            <p data-i18n="f1_d">Files move straight across your local network at full Wi-Fi or Ethernet speed without routing through the internet.</p>
+          </div>
+          <div class="card">
+            <span class="card-tag">02 / QR WEB UI</span>
+            <h3 data-i18n="f2_t">Scan and drop</h3>
+            <p data-i18n="f2_d">Open the built-in local web interface on any phone by scanning a QR code — no mobile app installation required.</p>
+          </div>
+          <div class="card">
+            <span class="card-tag">03 / PRIVACY</span>
+            <h3 data-i18n="f3_t">Device & IP control</h3>
+            <p data-i18n="f3_d">Manage connected devices, mask sensitive local IP addresses in the UI, and keep full ownership of your storage.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- COMPARISON (Donut style) -->
+    <section>
+      <div class="container">
+        <h2 data-i18n="cmp_title">Your files never leave your network.</h2>
+        <p class="section-lead" data-i18n="cmp_lead">
+          Why send personal files to a data center across the world when your phone and PC are in the same room?
+        </p>
+        <div class="compare-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th data-i18n="th_1">Aspect</th>
+                <th data-i18n="th_2">Public Cloud / Messengers</th>
+                <th data-i18n="th_3">un-cloud</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td data-i18n="r1_1">Where files go</td>
+                <td class="bad" data-i18n="r1_2">Uploaded to third-party servers</td>
+                <td class="good" data-i18n="r1_3">Directly to your PC storage</td>
+              </tr>
+              <tr>
+                <td data-i18n="r2_1">Transfer speed</td>
+                <td class="bad" data-i18n="r2_2">Limited by internet upload & server caps</td>
+                <td class="good" data-i18n="r2_3">Full local Wi-Fi / LAN bandwidth</td>
+              </tr>
+              <tr>
+                <td data-i18n="r3_1">Account & tracking</td>
+                <td class="bad" data-i18n="r3_2">Login required, telemetry & limits</td>
+                <td class="good" data-i18n="r3_3">Zero accounts, open-source AGPL-3.0</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- DOWNLOAD -->
+    <section style="border-bottom: none;">
+      <div class="container">
+        <h2 data-i18n="dl_sec_t">Download un-cloud.</h2>
+        <p class="section-lead" data-i18n="dl_sec_l">Free forever, open source. Direct installer from the latest GitHub release.</p>
+        <div class="dl-box">
+          <div class="dl-info">
+            <h3>Windows 10 / 11 (64-bit)</h3>
+            <p data-i18n="dl_box_p">Standard Inno Setup installer. Includes all required runtimes out of the box.</p>
+          </div>
+          <a class="dl-file" href="https://github.com">
+            <span>↓ un-cloud-Setup-0.2.0.exe</span>
+          </a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container" style="display:flex; justify-content:space-between; width:100%; flex-wrap:wrap; gap:12px;">
+      <span>un-cloud · Open Source (AGPL-3.0)</span>
+      <div style="display:flex; gap:18px;">
+        <a href="https://github.com" target="_blank" rel="noopener">GitHub</a>
+        <a href="https://github.com" target="_blank" rel="noopener" data-i18n="ft_rel">Releases</a>
+        <a href="https://github.com" target="_blank" rel="noopener">AGPL-3.0</a>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    const dict = {
+      en: {
+        kicker: "AGPL-3.0 · LOCAL-FIRST FILE SYNC",
+        hero_title: "Your own local cloud. Zero third-party servers.",
+        hero_sub: "Turn your PC into a private file hub and transfer files between phone and desktop over local Wi-Fi via QR code — fast, private, and offline-ready.",
+        chk_1: "Zero cloud telemetry",
+        chk_2: "No account required",
+        chk_3: "Files stay on your disk",
+        chk_4: "Instant QR web drop",
+        btn_dl: "↓ Download for Windows",
+        btn_rel: "All releases ↗",
+        hero_meta: "v0.2.0 · Windows 10/11 (x64) · Self-contained installer",
+        feat_title: "Built for speed and privacy.",
+        feat_lead: "Everything runs directly on your machine. No upload queues, no file size paywalls, no external servers touching your data.",
+        f1_t: "Direct LAN transfer",
+        f1_d: "Files move straight across your local network at full Wi-Fi or Ethernet speed without routing through the internet.",
+        f2_t: "Scan and drop",
+        f2_d: "Open the built-in local web interface on any phone by scanning a QR code — no mobile app installation required.",
+        f3_t: "Device & IP control",
+        f3_d: "Manage connected devices, mask sensitive local IP addresses in the UI, and keep full ownership of your storage.",
+        cmp_title: "Your files never leave your network.",
+        cmp_lead: "Why send personal files to a data center across the world when your phone and PC are in the same room?",
+        th_1: "Aspect",
+        th_2: "Public Cloud / Messengers",
+        th_3: "un-cloud",
+        r1_1: "Where files go",
+        r1_2: "Uploaded to third-party servers",
+        r1_3: "Directly to your PC storage",
+        r2_1: "Transfer speed",
+        r2_2: "Limited by internet upload & server caps",
+        r2_3: "Full local Wi-Fi / LAN bandwidth",
+        r3_1: "Account & tracking",
+        r3_2: "Login required, telemetry & limits",
+        r3_3: "Zero accounts, open-source AGPL-3.0",
+        dl_sec_t: "Download un-cloud.",
+        dl_sec_l: "Free forever, open source. Direct installer from the latest GitHub release.",
+        dl_box_p: "Standard Inno Setup installer. Includes all required runtimes out of the box.",
+        ft_rel: "Releases"
+      },
+      ru: {
+        kicker: "AGPL-3.0 · ЛОКАЛЬНОЕ ОБЛАКО БЕЗ СЕРВЕРОВ",
+        hero_title: "Ваше локальное облако. Без сторонних серверов.",
+        hero_sub: "Превратите ПК в личное хранилище и мгновенно передавайте файлы между телефоном и компьютером по Wi-Fi через QR-код — быстро, приватно и без интернета.",
+        chk_1: "Ноль телеметрии",
+        chk_2: "Без регистрации и аккаунтов",
+        chk_3: "Файлы остаются на вашем диске",
+        chk_4: "Мгновенная отправка по QR-коду",
+        btn_dl: "↓ Скачать для Windows",
+        btn_rel: "Все релизы ↗",
+        hero_meta: "v0.2.0 · Windows 10/11 (x64) · Автономный установщик",
+        feat_title: "Создано для скорости и приватности.",
+        feat_lead: "Всё работает напрямую на вашем компьютере. Никаких очередей загрузки, лимитов на размер файлов и чужих серверов.",
+        f1_t: "Прямая передача по сети",
+        f1_d: "Файлы идут напрямую по локальной сети на максимальной скорости Wi-Fi или кабеля без выхода в интернет.",
+        f2_t: "Навёл камеру и отправил",
+        f2_d: "Встроенный веб-интерфейс открывается на телефоне по QR-коду — ставить отдельное мобильное приложение не нужно.",
+        f3_t: "Контроль устройств и IP",
+        f3_d: "Управляйте подключёнными устройствами, скрывайте локальные IP-адреса в интерфейсе и полностью контролируйте хранилище.",
+        cmp_title: "Файлы не покидают вашу сеть.",
+        cmp_lead: "Зачем отправлять личные файлы в дата-центр на другом конце света, если телефон и ПК лежат в одной комнате?",
+        th_1: "Критерий",
+        th_2: "Обычные облака и мессенджеры",
+        th_3: "un-cloud",
+        r1_1: "Куда попадают файлы",
+        r1_2: "Загружаются на сторонние серверы",
+        r1_3: "Сразу на диск вашего ПК",
+        r2_1: "Скорость передачи",
+        r2_2: "Упирается в скорость интернета и лимиты",
+        r2_3: "Вся пропускная способность Wi-Fi / LAN",
+        r3_1: "Аккаунты и слежка",
+        r3_2: "Нужен вход, сбор данных и ограничения",
+        r3_3: "Без аккаунтов, открытый код AGPL-3.0",
+        dl_sec_t: "Скачать un-cloud.",
+        dl_sec_l: "Бесплатно и с открытым исходным кодом. Прямой установщик из последнего релиза на GitHub.",
+        dl_box_p: "Стандартный установщик Inno Setup. Все нужные компоненты уже вшиты внутрь.",
+        ft_rel: "Релизы"
+      }
+    };
+
+    function setLang(lang) {
+      localStorage.setItem("uncloud_lang", lang);
+      document.documentElement.lang = lang;
+      document.querySelectorAll("[data-i18n]").forEach(el => {
+        const key = el.getAttribute("data-i18n");
+        if (dict[lang] && dict[lang][key]) el.textContent = dict[lang][key];
+      });
+      document.querySelectorAll("[data-lang-btn]").forEach(btn => {
+        btn.classList.toggle("active", btn.getAttribute("data-lang-btn") === lang);
+      });
+    }
+
+    const saved = localStorage.getItem("uncloud_lang") || (navigator.language.startsWith("ru") ? "ru" : "en");
+    setLang(saved);
+  </script>
 </body>
 </html>

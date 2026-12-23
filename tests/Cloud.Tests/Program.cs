@@ -134,6 +134,22 @@ await Test("every sound renders in every theme, and settings persist", () =>
     return Task.CompletedTask;
 });
 
+await Test("trash and archive hide items and bring them back", async () =>
+{
+    var files = new FileStorage(Path.Combine(root, "shelves"));
+    files.CreateFolder("", "Docs");
+    await files.AddAsync("Docs", "a.txt", new MemoryStream([1, 2, 3]));
+    files.Delete("Docs/a.txt");
+    Check(files.Search("a.txt").Count == 0 && files.List().Count == 1, "still listed");
+    var item = files.Shelved(Shelf.Trash).Single();
+    files.Delete("Docs");
+    Check(files.Restore(Shelf.Trash, item.Id) == "Docs/a.txt", "parent not recreated");
+    files.Archive("Docs");
+    Check(files.List().Count == 0 && files.Shelved(Shelf.Archive).Single() is { IsFolder: true, Size: 3 }, "archive");
+    try { files.List(".uncloud"); Check(false, "hidden folder reachable"); }
+    catch (ArgumentException) { }
+});
+
 await Test("transfers report progress and failures leave nothing behind", async () =>
 {
     var files = new FileStorage(Path.Combine(root, "transfers"));

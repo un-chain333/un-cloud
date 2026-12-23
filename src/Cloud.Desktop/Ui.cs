@@ -18,13 +18,43 @@ internal static class Ui
     public const string Tablet = "M6 2h12a2 2 0 0 1 2 2v16a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2z M12 18h.01";
     public const string Monitor = "M4 3h16a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z M8 21h8 M12 17v4";
 
+    public const string Close = "M18 6L6 18 M6 6l12 12";
+    public const string Check = "M20 6L9 17l-5-5";
+    public const string Copy = "M10 8h10a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H10a2 2 0 0 1-2-2V10a2 2 0 0 1 2-2z M4 16a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2";
+    public const string FolderOpen = "M3 6a2 2 0 0 1 2-2h4l2 3h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z";
+    public const string Trash = "M3 6h18 M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6 M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2 M10 11v6 M14 11v6";
+    public const string Archive = "M3 3h18a1 1 0 0 1 1 1v3a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1z M4 8v11a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8 M10 12h4";
+    public const string Restore = "M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8 M3 3v5h5";
+    public const string Info = "M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0z M12 16v-4 M12 8h.01";
+    public const string Keyboard = "M4 4h16a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z M6 8h.01 M10 8h.01 M14 8h.01 M18 8h.01 M8 12h.01 M12 12h.01 M16 12h.01 M7 16h10";
+
+    public static FontFamily Mono { get; } = new("Cascadia Mono, Consolas, Menlo, monospace");
+
+    /// <summary>An icon and a label side by side, for the inside of a button.</summary>
+    public static StackPanel IconText(string icon, string text, string iconColor = "#A0A0A0")
+    {
+        var panel = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 6 };
+        panel.Children.AddRange([Icon(icon, 14, iconColor), Text(text)]);
+        return panel;
+    }
+
+    /// <summary>An icon on a small tinted square or circle.</summary>
+    public static Border Tile(Control icon, double size, double radius) => new()
+    {
+        Width = size,
+        Height = size,
+        CornerRadius = new Avalonia.CornerRadius(radius),
+        Background = Skin.Veil(0x14),
+        Child = icon,
+    };
+
     public static Control Icon(string data, double size = 14, string color = "#FFFFFF")
     {
         var canvas = new Canvas { Width = 24, Height = 24 };
         canvas.Children.Add(new Avalonia.Controls.Shapes.Path
         {
             Data = Geometry.Parse(data),
-            Stroke = Brush.Parse(color),
+            Stroke = Skin.Paint(color),
             StrokeThickness = 2,
             StrokeLineCap = PenLineCap.Round,
             StrokeJoin = PenLineJoin.Round,
@@ -56,7 +86,7 @@ internal static class Ui
     public static TextBlock Paragraph(string text)
     {
         var block = Text(text, muted: true);
-        block.TextWrapping = TextWrapping.Wrap;
+        block.TextWrapping = TextWrapping.Wrap;                 
         return block;
     }
 

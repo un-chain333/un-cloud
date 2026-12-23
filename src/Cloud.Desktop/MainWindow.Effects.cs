@@ -19,7 +19,7 @@ public partial class MainWindow
 
     private sealed record Card(Border Root, ContentControl Mark, TextBlock Status, ProgressBar Bar);
 
-    private readonly SoundPlayer _sounds = new(DataDirectory);
+    private readonly SoundPlayer _sounds = App.Sounds;
     private readonly StackPanel _toasts = new()
     {
         Width = 260,
@@ -31,37 +31,19 @@ public partial class MainWindow
     private readonly Dictionary<Guid, Card> _cards = [];
     private Border? _dropHint;
     private DispatcherTimer? _dropTimer;
-    private long _lastCue;
     private int _dialogGeneration;
 
     private void InitEffects()
     {
         if (Motion.Enabled) Classes.Add("motion");
         ((Grid)Content!).Children.Add(_toasts);
-
-        // Every press ticks, unless that press has already made its own sound.
-        AddHandler(Button.ClickEvent, (_, e) =>
-        {
-            if (Environment.TickCount64 - _lastCue < 80) return;
-            _sounds.Play(e.Source is ToggleButton toggle
-                ? toggle.IsChecked == true ? UiSound.ToggleOn : UiSound.ToggleOff
-                : UiSound.Tap);
-        }, RoutingStrategies.Bubble, handledEventsToo: true);
-        AddHandler(MenuItem.ClickEvent, (_, _) => _sounds.Play(UiSound.Tap), RoutingStrategies.Bubble, handledEventsToo: true);
+        // Presses are heard through App; these tabs are not buttons, so they are marked here.
+        DevicesRail.Classes.Add("pressable");
+        DevicesTab.Classes.Add("pressable");
+        FilesTab.Classes.Add("pressable");
     }
 
-    /// <summary>A preview from settings, which the button tick must not cut off.</summary>
-    internal void Audition(Action play)
-    {
-        _lastCue = Environment.TickCount64;
-        play();
-    }
-
-    internal void Cue(UiSound sound)
-    {
-        _lastCue = Environment.TickCount64;
-        _sounds.Play(sound);
-    }
+    internal void Cue(UiSound sound) => _sounds.Play(sound);
 
     // ---- Dialog and page motion ----
 
@@ -111,8 +93,8 @@ public partial class MainWindow
                 Margin = new Thickness(48, 52, 8, 8),
                 CornerRadius = new CornerRadius(12),
                 BorderThickness = new Thickness(2),
-                BorderBrush = Brush.Parse("#80FFFFFF"),
-                Background = Brush.Parse("#14FFFFFF"),
+                BorderBrush = Skin.Veil(0x80),
+                Background = Skin.Veil(0x14),
                 IsHitTestVisible = false,
                 Child = label,
             };
@@ -161,7 +143,7 @@ public partial class MainWindow
         card.Bar.IsIndeterminate = false;
         if (done) card.Bar.Value = 100;
         card.Status.Text = done ? (transfer.FromPhone ? "Received from phone" : "Added") : "Failed";
-        card.Status.Foreground = Brush.Parse(color);
+        card.Status.Foreground = Skin.Paint(color);
         card.Mark.Content = Ui.Icon(done ? Check : Cross, color: color);
         Motion.Enter(card.Mark, "scale(0.3)");
         if (!done) Motion.Shake(card.Root);
@@ -186,7 +168,7 @@ public partial class MainWindow
         Grid.SetColumn(mark, 1);
         header.Children.Add(name);
         header.Children.Add(mark);
-        var bar = new ProgressBar { Minimum = 0, Maximum = 100, MinWidth = 0, Height = 4, Foreground = Brushes.White };
+        var bar = new ProgressBar { Minimum = 0, Maximum = 100, MinWidth = 0, Height = 4, Foreground = Skin.Brush("Primary") };
         var status = Ui.Text("", muted: true, size: 11);
         var panel = new StackPanel { Spacing = 6 };
         panel.Children.AddRange([header, bar, status]);

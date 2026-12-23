@@ -33,14 +33,14 @@ public partial class MainWindow : Window
         {
             Orientation = Orientation.Horizontal,
             Spacing = 6,
-            Children = { Ui.Icon(Ui.Plus, color: "#070707"), new TextBlock { Text = "New", Foreground = Brushes.Black } },
+            Children = { Ui.Icon(Ui.Plus, color: "#070707"), new TextBlock { Text = "New", Foreground = Skin.Brush("PrimaryFg") } },
         };
         DevicesRail.Child = Ui.Icon(Ui.Monitor);
         ToolTip.SetTip(NewButton, "Add Device");
         ToolTip.SetTip(HelpButton, "Help");
         ToolTip.SetTip(DevicesRail, "Devices");
         DevicesRail.PointerPressed += (_, _) => ShowPage(files: false);
-        AddSection(null, "All files", FileKinds.AllIcon);
+        AddSection(null, "All", FileKinds.AllIcon);
         foreach (var category in Enum.GetValues<FileCategory>())
         {
             var (title, icon) = FileKinds.Section(category);
@@ -61,7 +61,7 @@ public partial class MainWindow : Window
         FilesTab.PointerPressed += (_, e) => { e.Handled = true; ShowPage(files: true); };
         EmptyButton.Click += (_, _) => ShowPairing();
         HelpButton.Click += (_, _) => ShowHelp();
-        Search.TextChanged += (_, _) => { Render(); _files?.Refresh(); _texts?.Refresh(); };
+        Search.TextChanged += (_, _) => { Render(); _files?.Refresh(); _texts?.Refresh(); (_extraPage as ShelfView)?.Refresh(); };
         Header.PointerPressed += DragWindow;
         KeyDown += (_, e) => { if (e.Key == Key.Escape) CloseDialog(); };
         Highlight(files: false, null);
@@ -70,11 +70,17 @@ public partial class MainWindow : Window
         InitEffects();
         InitChrome();
         InitBackground();
-        InitGlass();
+        InitScale();
         Render();
     }
 
     private static TextBlock Header_(string text) => Ui.Text(text, muted: true);
+
+    private void UpdateFileCount()
+    {
+        try { FileCount.Text = _server?.Files.Search("").Count(e => !e.IsFolder).ToString() ?? "0"; }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException) { }
+    }
 
     private async void OnOpened(object? sender, EventArgs e)
     {
@@ -87,6 +93,8 @@ public partial class MainWindow : Window
             _files.CategoryLeft += () => Highlight(files: true, null);
             FilesPage.Content = _files;
             _texts = new TextsView(this, _server.Texts, () => Search.Text ?? "");
+            _server.Files.Changed += () => Dispatcher.UIThread.Post(UpdateFileCount);
+            UpdateFileCount();
             _server.Files.TransferChanged += t => Dispatcher.UIThread.Post(() => ShowTransfer(t));
             _server.Devices.Changed += () => Dispatcher.UIThread.Post(OnDevicesChanged);
             Render();
@@ -125,7 +133,7 @@ public partial class MainWindow : Window
 
     private void Highlight(bool files, FileCategory? category)
     {
-        var active = Brush.Parse("#14FFFFFF");
+        var active = Skin.Veil(0x14);
         DevicesRail.Background = files ? Brushes.Transparent : active;
         SetMark(DevicesRail, !files);
         foreach (var section in _sections)
@@ -218,7 +226,7 @@ public partial class MainWindow : Window
         else
         {
             var text = Ui.Text(StatusText(view.Status));
-            text.Foreground = Brush.Parse(view.Status == DeviceStatus.Online ? "#61C554" : "#A0A0A0");
+            text.Foreground = Skin.Brush(view.Status == DeviceStatus.Online ? "Success" : "MutedFg");
             status = text;
         }
 
@@ -232,7 +240,7 @@ public partial class MainWindow : Window
             {
                 Key = device.Id.ToString(),
                 Content = Ui.Text(device.IpAddress, muted: true),
-                Foreground = Brush.Parse("#A0A0A0"),
+                Foreground = Skin.Brush("MutedFg"),
                 HorizontalAlignment = HorizontalAlignment.Left,
                 VerticalAlignment = VerticalAlignment.Center,
             },
@@ -274,6 +282,7 @@ public partial class MainWindow : Window
         _pairingTimer = null;
         DialogContent.Children.Clear();
         DialogContent.Children.AddRange(content);
+        DialogBox.Width = 380; // About asks for more after this
         OpenOverlay();
     }
 
@@ -379,7 +388,7 @@ public partial class MainWindow : Window
                 ? new SpoilerControl
                 {
                     Content = value,
-                    Foreground = Brush.Parse("#A0A0A0"),
+                    Foreground = Skin.Brush("MutedFg"),
                     CanReveal = false,
                     HorizontalAlignment = HorizontalAlignment.Right,
                     VerticalAlignment = VerticalAlignment.Center,

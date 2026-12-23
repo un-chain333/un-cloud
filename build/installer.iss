@@ -1,6 +1,6 @@
 ; Inno Setup script for un-cloud. Built by build.ps1 after "dotnet publish".
 #define AppName "un-cloud"
-#define AppVersion "0.1.0"
+#define AppVersion "0.2.0"
 #define AppExe "un-cloud.exe"
 
 [Setup]

@@ -11,7 +11,7 @@ public sealed record StorageEntry(string Path, string Name, bool IsFolder, long 
 /// Files and folders under one root directory. Paths are relative and use '/'.
 /// Nothing outside the root is reachable and nothing is ever overwritten.
 /// </summary>
-public sealed class FileStorage
+public sealed partial class FileStorage
 {
     private const string PartSuffix = ".cloudpart";
     private static readonly char[] Forbidden = ['<', '>', ':', '"', '/', '\\', '|', '?', '*'];
@@ -87,17 +87,6 @@ public sealed class FileStorage
     public string Move(string path, string folder) => Transfer(path, folder, Relocate);
 
     public string Copy(string path, string folder) => Transfer(path, folder, CopyTree);
-
-    public void Delete(string path)
-    {
-        lock (_gate)
-        {
-            var target = Item(path);
-            if (Directory.Exists(target)) Directory.Delete(target, recursive: true);
-            else File.Delete(target);
-        }
-        Changed?.Invoke();
-    }
 
     /// <summary>
     /// Streams a new file into a folder. It appears under its name only once complete;
@@ -202,7 +191,7 @@ public sealed class FileStorage
         var device = reserved is "CON" or "PRN" or "AUX" or "NUL"
             || (reserved.Length == 4 && reserved[..3] is "COM" or "LPT" && char.IsAsciiDigit(reserved[3]));
         if (string.IsNullOrWhiteSpace(name) || name.Length > 200 || name is "." or ".." || device
-            || name.EndsWith('.') || name.EndsWith(' ') || name.EndsWith(PartSuffix, StringComparison.OrdinalIgnoreCase)
+            || name.EndsWith('.') || name.EndsWith(' ') || name.Equals(HiddenFolder, StringComparison.OrdinalIgnoreCase) || name.EndsWith(PartSuffix, StringComparison.OrdinalIgnoreCase)
             || name.IndexOfAny(Forbidden) >= 0 || name.Any(char.IsControl))
             throw new ArgumentException("This name is not allowed.");
         return name;
@@ -246,7 +235,7 @@ public sealed class FileStorage
             AttributesToSkip = FileAttributes.ReparsePoint | FileAttributes.System,
         };
         return folder.EnumerateFileSystemInfos("*", options)
-            .Where(e => !e.Name.EndsWith(PartSuffix, StringComparison.OrdinalIgnoreCase))
+            .Where(e => !e.Name.EndsWith(PartSuffix, StringComparison.OrdinalIgnoreCase) && !IsHidden(e.FullName))
             .Select(e => new StorageEntry(
                 Relative(e.FullName), e.Name, e is DirectoryInfo, e is FileInfo file ? file.Length : 0, e.CreationTimeUtc));
     }

@@ -19,7 +19,7 @@ public partial class MainWindow
         {
             Height = 2,
             CornerRadius = new CornerRadius(1),
-            Background = Brushes.White,
+            Background = Skin.Brush("Foreground"),
             VerticalAlignment = Avalonia.Layout.VerticalAlignment.Bottom,
             Margin = new Thickness(4, 0, 4, 7),
             IsVisible = false,
@@ -27,6 +27,7 @@ public partial class MainWindow
         var tab = new Grid { Background = Brushes.Transparent, Cursor = new Avalonia.Input.Cursor(Avalonia.Input.StandardCursorType.Hand), Margin = new Thickness(6, 0, 0, 0) };
         tab.Children.Add(new TextBlock { Text = "Texts", FontSize = 12, FontWeight = FontWeight.Medium, Margin = new Thickness(4, 0) });
         tab.Children.Add(underline);
+        tab.Classes.Add("pressable");
         tab.PointerPressed += (_, e) => { e.Handled = true; ShowTexts(); };
         ((StackPanel)FilesTab.Parent!).Children.Add(tab);
         _textsUnderline = underline;
@@ -47,7 +48,7 @@ public partial class MainWindow
         SetMark(DevicesRail, false);
         DevicesRail.Background = Brushes.Transparent;
         SetMark(_textsRail!, true);
-        _textsRail!.Background = Brush.Parse("#14FFFFFF");
+        _textsRail!.Background = Skin.Veil(0x14);
 
         DevicesPage.IsVisible = FilesPage.IsVisible = false;
         DevicesUnderline.IsVisible = FilesUnderline.IsVisible = false;

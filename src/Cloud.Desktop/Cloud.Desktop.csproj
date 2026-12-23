@@ -4,7 +4,7 @@
     <TreatWarningsAsErrors>false</TreatWarningsAsErrors>
     <AssemblyName>un-cloud</AssemblyName>
     <Product>un-cloud</Product>
-    <Version>0.1.0</Version>
+    <Version>0.2.0</Version>
     <ApplicationIcon>..\..\icons\icon.ico</ApplicationIcon>
   </PropertyGroup>
   <ItemGroup>
@@ -18,5 +18,7 @@
   <ItemGroup>
     <!-- The logo is the user's own file, used as is. -->
     <AvaloniaResource Include="..\..\icons\icon.png" Link="Assets\icon.png" />
+    <!-- Geist by Vercel, SIL Open Font License (Assets\Fonts\OFL.txt). -->
+    <AvaloniaResource Include="Assets\Fonts\*.ttf" />
   </ItemGroup>
 </Project>

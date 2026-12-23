@@ -10,7 +10,7 @@ public sealed class SoundSettings
     private static readonly JsonSerializerOptions Options = new() { WriteIndented = true, Converters = { new JsonStringEnumConverter() } };
 
     public bool Enabled { get; set; } = true;
-    public SoundTheme Theme { get; set; } = SoundTheme.Soft;
+    public SoundTheme Theme { get; set; } = SoundTheme.Crisp;
     public int Volume { get; set; } = 60;
     public bool Interface { get; set; } = true;
     public bool Actions { get; set; } = true;
@@ -18,8 +18,10 @@ public sealed class SoundSettings
 
     public static SoundCategory CategoryOf(UiSound sound) => sound switch
     {
-        UiSound.Success or UiSound.Error or UiSound.Trash or UiSound.Drop => SoundCategory.Actions,
-        UiSound.Launch or UiSound.Download or UiSound.Attention => SoundCategory.Transfers,
+        UiSound.Success or UiSound.Error or UiSound.Trash or UiSound.Drop
+            or UiSound.Warning or UiSound.Copy or UiSound.Restore => SoundCategory.Actions,
+        UiSound.Launch or UiSound.Download or UiSound.Attention
+            or UiSound.Stop or UiSound.Synced => SoundCategory.Transfers,
         _ => SoundCategory.Interface,
     };
 
@@ -37,7 +39,7 @@ public sealed class SoundSettings
         {
             var loaded = JsonSerializer.Deserialize<SoundSettings>(File.ReadAllText(path), Options) ?? new();
             loaded.Volume = Math.Clamp(loaded.Volume, 0, 100);
-            if (!Enum.IsDefined(loaded.Theme)) loaded.Theme = SoundTheme.Soft;
+            if (!Enum.IsDefined(loaded.Theme)) loaded.Theme = SoundTheme.Crisp;
             return loaded;
         }
         catch (Exception e) when (e is IOException or JsonException or UnauthorizedAccessException)

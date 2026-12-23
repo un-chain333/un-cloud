@@ -17,8 +17,14 @@ internal sealed class AppSettings
 
     public bool StartWithWindows { get; set; }
 
-    /// <summary>The Liquid Glass look: a translucent window with glass panels.</summary>
-    public bool GlassMode { get; set; }
+    /// <summary>Size of the whole interface in percent: 80, 90, 100, 120, 125, 130 or 150.</summary>
+    public int UiScale { get; set; } = 100;
+
+    /// <summary>"Light", "Dark", "System" or "Custom".</summary>
+    public string Theme { get; set; } = "Dark";
+
+    /// <summary>The colors changed in the Custom theme, by name, as hex codes.</summary>
+    public Dictionary<string, string> CustomColors { get; set; } = [];
 
     /// <summary>Device IP addresses sit behind an animated spoiler until clicked.</summary>
     public bool HideDeviceIps { get; set; }

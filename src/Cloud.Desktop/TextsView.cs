@@ -70,7 +70,7 @@ internal sealed class TextsView : DockPanel
         {
             Height = 32,
             CornerRadius = new CornerRadius(10),
-            Background = Brush.Parse("#0DFFFFFF"),
+            Background = Skin.Brush("Muted"),
             Margin = new Thickness(0, 0, 0, 4),
             Child = Cells(new Panel(), Ui.Text("Text", muted: true), Ui.Text("From", muted: true), Ui.Text("Added", muted: true), new Panel()),
         });
@@ -125,6 +125,7 @@ internal sealed class TextsView : DockPanel
     {
         if (TopLevel.GetTopLevel(this)?.Clipboard is not { } clipboard) return;
         await clipboard.SetTextAsync(text);
+        _window.Cue(UiSound.Copy);
         _window.Toast("Copied");
     }
 

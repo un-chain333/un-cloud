@@ -4,6 +4,7 @@ using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Layout;
 using Avalonia.Media;
+using Avalonia.Media.Imaging;
 using Avalonia.Platform.Storage;
 using Avalonia.Threading;
 using Cloud.Core.Files;
@@ -114,8 +115,15 @@ internal sealed class FilesView : DockPanel
         var chosen = _selected.ToList();
         _toolbar.Children.Add(Ui.Button($"Move ({chosen.Count})", () => PickFolder(chosen, copy: false)));
         _toolbar.Children.Add(Ui.Button("Copy", () => PickFolder(chosen, copy: true)));
+        _toolbar.Children.Add(Ui.Button("Archive", () => ArchiveItems(chosen)));
         _toolbar.Children.Add(Ui.Button("Delete", () => ConfirmDelete(chosen), "danger"));
     }
+
+    private void ArchiveItems(List<string> paths) => Try(() =>
+    {
+        paths.ForEach(_files.Archive);
+        _window.Toast(paths.Count == 1 ? "Moved to the archive" : $"{paths.Count} items moved to the archive");
+    });
 
     private static Grid Cells(params Control[] content)
     {
@@ -145,7 +153,19 @@ internal sealed class FilesView : DockPanel
     private void BuildCrumbs()
     {
         _crumbs.Children.Clear();
-        _crumbs.Children.Add(Crumb("un-cloud", ""));
+        if (_category is null && _folder.Length == 0)
+        {
+            _crumbs.Children.Add(Tab("All", _files.Search("").Count(e => !e.IsFolder)));
+            return;
+        }
+        if (_category is { } shown)
+        {
+            var count = _files.Search("").Count(e => !e.IsFolder && FileKinds.For(e).Category == shown);
+            if (shown == FileCategory.Folders) count = _files.Folders().Count - 1;
+            _crumbs.Children.Add(Tab(FileKinds.Section(shown).Title, count));
+            return;
+        }
+        _crumbs.Children.Add(Crumb("All", ""));
         var path = "";
         foreach (var part in _folder.Split('/', StringSplitOptions.RemoveEmptyEntries))
         {
@@ -153,11 +173,18 @@ internal sealed class FilesView : DockPanel
             _crumbs.Children.Add(Ui.Text("/", muted: true));
             _crumbs.Children.Add(Crumb(part, path));
         }
-        if (_category is { } category)
-        {
-            _crumbs.Children.Add(Ui.Text("/", muted: true));
-            _crumbs.Children.Add(Ui.Text(FileKinds.Section(category).Title));
-        }
+    }
+
+    /// <summary>The name of the open section with the number of items, underlined like a tab.</summary>
+    private static Control Tab(string name, int count)
+    {
+        var title = Ui.Text(name);
+        title.FontWeight = FontWeight.Medium;
+        var line = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 6 };
+        line.Children.AddRange([title, Ui.Text(count.ToString(), muted: true, size: 11)]);
+        var tab = new StackPanel { Spacing = 5, Margin = new Thickness(6, 4, 0, 0) };
+        tab.Children.AddRange([line, new Border { Height = 2, CornerRadius = new CornerRadius(1), Background = Skin.Brush("Foreground") }]);
+        return tab;
     }
 
     private Button Crumb(string name, string path) =>
@@ -186,7 +213,7 @@ internal sealed class FilesView : DockPanel
         {
             Height = 32,
             CornerRadius = new CornerRadius(10),
-            Background = Brush.Parse("#0DFFFFFF"),
+            Background = Skin.Brush("Muted"),
             Margin = new Thickness(0, 0, 0, 4),
             Child = Cells(all, new Panel(), Heading("Name"), Heading("Type"), Heading("Size"), Heading("Added")),
         });
@@ -203,6 +230,7 @@ internal sealed class FilesView : DockPanel
             var icon = new Button { Content = Ui.Icon(kind.Icon), Width = 28, Padding = new Thickness(0) };
             icon.Click += (_, _) => Open(entry);
             icon.DoubleTapped += (_, e) => e.Handled = true; // the two clicks have already opened it
+            if (IsImage(entry)) Thumbnail(entry, 26, 26, 5, picture => icon.Content = picture);
             ToolTip.SetTip(icon, "Open");
             var name = Ui.Text(entry.Name, size: 13);
             name.FontWeight = FontWeight.Medium;
@@ -230,6 +258,7 @@ internal sealed class FilesView : DockPanel
         {
             var stack = new StackPanel { Spacing = 8, VerticalAlignment = VerticalAlignment.Center };
             stack.Children.Add(Ui.Icon(FileKinds.For(entry).Icon, 32, "#A0A0A0"));
+            if (IsImage(entry)) Thumbnail(entry, 84, 52, 6, picture => stack.Children[0] = picture);
             var name = Ui.Text(entry.Name);
             name.HorizontalAlignment = HorizontalAlignment.Center;
             stack.Children.Add(name);
@@ -242,6 +271,54 @@ internal sealed class FilesView : DockPanel
         return panel;
     }
 
+    private static readonly HashSet<string> ImageExtensions =
+        new(StringComparer.OrdinalIgnoreCase) { ".jpg", ".jpeg", ".png", ".bmp", ".gif", ".webp" };
+    private static readonly Dictionary<string, Bitmap> Thumbnails = [];
+    private static readonly SemaphoreSlim ThumbnailGate = new(3);
+
+    private static bool IsImage(StorageEntry entry) =>
+        !entry.IsFolder && entry.Size is > 0 and < 60_000_000 && ImageExtensions.Contains(Path.GetExtension(entry.Name));
+
+    /// <summary>
+    /// Shows a small preview of the picture instead of the file-type icon. It is decoded small, off the UI thread,
+    /// a few at a time, and remembered; if the file cannot be read the icon simply stays.
+    /// </summary>
+    private async void Thumbnail(StorageEntry entry, double width, double height, double radius, Action<Control> show)
+    {
+        try
+        {
+            var full = _files.FullPath(entry.Path);
+            var key = full + "|" + entry.Size;
+            if (!Thumbnails.TryGetValue(key, out var bitmap))
+            {
+                await ThumbnailGate.WaitAsync();
+                try
+                {
+                    bitmap = await Task.Run(() =>
+                    {
+                        using var stream = File.OpenRead(full);
+                        return Bitmap.DecodeToWidth(stream, 192);
+                    });
+                }
+                finally { ThumbnailGate.Release(); }
+                if (Thumbnails.Count > 300) Thumbnails.Clear();
+                Thumbnails[key] = bitmap;
+            }
+            show(new Border
+            {
+                Width = width,
+                Height = height,
+                CornerRadius = new CornerRadius(radius),
+                ClipToBounds = true,
+                Child = new Image { Source = bitmap, Stretch = Stretch.UniformToFill },
+            });
+        }
+        catch
+        {
+            // Not a readable picture: keep the icon.
+        }
+    }
+
     /// <summary>Double click and the context menu, the same in both views.</summary>
     private void Attach(Border element, StorageEntry entry)
     {
@@ -252,6 +329,7 @@ internal sealed class FilesView : DockPanel
         menu.Items.Add(Item("Rename", () => Rename(entry)));
         menu.Items.Add(Item("Move To...", () => PickFolder([entry.Path], copy: false)));
         menu.Items.Add(Item("Copy...", () => PickFolder([entry.Path], copy: true)));
+        menu.Items.Add(Item("Archive", () => ArchiveItems([entry.Path])));
         menu.Items.Add(Item("Delete", () => ConfirmDelete([entry.Path])));
         menu.Items.Add(Item("Properties", () => Properties(entry)));
         element.ContextMenu = menu;
@@ -335,7 +413,7 @@ internal sealed class FilesView : DockPanel
 
     private void ConfirmDelete(List<string> paths) => _window.ShowDialog(
         Ui.Title(paths.Count == 1 ? $"Delete {Path.GetFileName(paths[0])}?" : $"Delete {paths.Count} items?"),
-        Ui.Paragraph("Folders are deleted with everything inside. This cannot be undone."),
+        Ui.Paragraph("It moves to the trash, where you can restore it. Folders go with everything inside."),
         Ui.Actions(
             Ui.Button("Cancel", _window.CloseDialog, "primary"),
             Ui.Button("Delete", () =>

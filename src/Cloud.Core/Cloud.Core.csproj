@@ -1,1 +1,6 @@
-<Project Sdk="Microsoft.NET.Sdk" />
+<Project Sdk="Microsoft.NET.Sdk">
+  <ItemGroup>
+    <!-- System.Media.SoundPlayer for the interface sounds on Windows. -->
+    <PackageReference Include="System.Windows.Extensions" Version="10.*" />
+  </ItemGroup>
+</Project>
